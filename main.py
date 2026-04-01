@@ -28,12 +28,15 @@ def extract_text():
     filename = file.filename.lower()
     file_bytes = file.read()
 
-    if filename.endswith('.pdf'):
-        text = extract_text_from_pdf(file_bytes)
-    elif filename.endswith(('.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif')):
-        text = extract_text_from_image(file_bytes)
-    else:
-        return jsonify({"error": "Unsupported file format"}), 400
+    try:
+        if filename.endswith('.pdf'):
+            text = extract_text_from_pdf(file_bytes)
+        elif filename.endswith(('.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif')):
+            text = extract_text_from_image(file_bytes)
+        else:
+            return jsonify({"error": "Unsupported file format"}), 400
+    except Exception as e:
+        return jsonify({"error": f"Failed to extract text: {str(e)}"}), 422
 
     return jsonify({"text": text})
 
